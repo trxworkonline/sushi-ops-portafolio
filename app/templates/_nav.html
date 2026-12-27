@@ -1,0 +1,15 @@
+{# Enlaces a las pantallas de v1.0, según el rol (tabla "Qué ve cada rol"). #}
+<nav class="navegacion" aria-label="Secciones">
+  <a href="/aviso" {% if request.url.path == "/aviso" %}aria-current="page"{% endif %}>¿Me alcanza?</a>
+  {% if usuario.rol != "supervisor" %}
+  <a href="/contar" {% if request.url.path == "/contar" %}aria-current="page"{% endif %}>Conteo de la mañana</a>
+  <a href="/recepciones" {% if request.url.path == "/recepciones" %}aria-current="page"{% endif %}>Recepción de mercadería</a>
+  {% endif %}
+  {% if usuario.rol in ("encargado", "supervisor") %}
+  <a href="/cantidades" {% if request.url.path == "/cantidades" %}aria-current="page"{% endif %}>Cantidades del salón</a>
+  <a href="/historial" {% if request.url.path == "/historial" %}aria-current="page"{% endif %}>Historial de cambios</a>
+  {% endif %}
+  {% if usuario.rol == "supervisor" %}
+  <a href="/dias-especiales" {% if request.url.path == "/dias-especiales" %}aria-current="page"{% endif %}>Feriados y promociones</a>
+  {% endif %}
+</nav>

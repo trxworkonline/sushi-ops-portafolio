@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block titulo %}Todas las sucursales · sushi-ops{% endblock %}
+{% block etiqueta %}Todas las sucursales{% endblock %}
+{% block clase_main %}panel-ancho{% endblock %}
+{% block consola %}{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="/static/supervisor.css">{% endblock %}
+
+{% macro cuando(c) %}{{ c.subida_en[8:10] }}-{{ c.subida_en[5:7] }} {{ c.subida_en[11:16] }}{% endmacro %}
+
+{% block contenido %}
+{% include "_nav.html" %}
+<div class="panel-cabecera">
+  <div>
+    <h1>Todas las sucursales</h1>
+    <p class="ayuda">{{ jornada_larga }}</p>
+  </div>
+  <a class="enlace-volver" href="/inicio">Mi ficha</a>
+</div>
+
+<form class="filtros" method="get" action="/supervisor">
+  <label for="jornada">Día</label>
+  <select id="jornada" name="jornada">
+    {% for valor, texto in jornadas %}
+      <option value="{{ valor }}" {% if valor == jornada %}selected{% endif %}>{{ texto }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="secundario">Ver</button>
+</form>
+<p class="ayuda">Lo que se gastó ese día, calculado con las recetas. Solo prioridad 1: lo que se deja listo antes de abrir.</p>
+
+<div class="sucursales">
+  {% for s in sucursales %}
+  <article class="sucursal" aria-labelledby="suc-{{ s.id }}">
+    <header>
+      <h2 id="suc-{{ s.id }}">{{ s.nombre }}</h2>
+      <span class="enfoque">{{ s.enfoque }}</span>
+    </header>
+
+    {% if s.estado == "sin_ventas" %}
+      <p class="estado estado-sin"><strong>Sin ventas</strong> este día.</p>
+      {% if s.falta_ayer %}<p class="aviso aviso-ayer">Falta subir las ventas de ayer</p>{% endif %}
+      <form class="cierre" data-sucursal="{{ s.id }}" data-jornada="{{ jornada }}">
+        <label for="motivo-{{ s.id }}">Si no abrió:</label>
+        <select id="motivo-{{ s.id }}" name="motivo">
+          {% for clave, texto in motivos.items() %}<option value="{{ clave }}">{{ texto }}</option>{% endfor %}
+        </select>
+        <button type="submit" class="secundario">Marcar como cerrado</button>
+        <p class="error" role="alert" hidden></p>
+      </form>
+    {% elif s.estado == "cerrado" %}
+      <p class="estado estado-cerrado"><strong>Cerrado</strong> · {{ s.cierre.texto }} · lo marcó {{ s.cierre.usuario }}</p>
+      <button type="button" class="secundario" data-quitar data-sucursal="{{ s.id }}" data-jornada="{{ jornada }}">Quitar cierre</button>
+    {% elif s.estado == "incompleta" %}
+      <p class="estado estado-incompleta"><strong>Incompleta</strong>
+        {% if s.hora %}· {{ s.hora }} · {{ s.usuario }} · {{ s.lineas }} líneas guardadas{% endif %}</p>
+      <p class="aviso">Hay platos que no están en el catálogo: el consumo puede estar incompleto.</p>
+    {% else %}
+      <p class="estado estado-ok"><strong>Ventas cargadas</strong>
+        {% if s.hora %}· {{ s.hora }} · {{ s.usuario }} · {{ s.lineas }} líneas guardadas{% endif %}</p>
+    {% endif %}
+
+    {% for a in s.areas %}
+    <section class="area" aria-label="{{ a.nombre }}">
+      <h3><a href="/panel?sucursal={{ s.id }}&area={{ a.area }}&jornada={{ jornada }}">{{ a.nombre }} <span aria-hidden="true">›</span></a></h3>
+      <div class="mini-tiles">
+        {% for i in a.insumos %}
+        <div class="mini-tile {% if i.cantidad == 0 %}cero{% endif %}">
+          <span class="nombre">{{ i.nombre }}</span>
+          <span class="cifra"><span class="num">{{ i.valor }}</span> <span class="medida">{{ i.medida }}</span></span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+  </article>
+  {% endfor %}
+</div>
+
+<h2>Quién subió qué</h2>
+{% if cargas %}
+<div class="tabla-scroll">
+<table class="tabla">
+  <thead><tr><th>Cuándo</th><th>Usuario</th><th>Guardadas</th><th>Ya estaban</th><th></th></tr></thead>
+  <tbody>
+    {% for c in cargas %}
+    <tr class="carga">
+      <td>{{ cuando(c) }}</td>
+      <td>{{ c.nombre_usuario }}</td>
+      <td>{{ c.lineas_guardadas }}</td>
+      <td>{{ c.lineas_repetidas }}</td>
+      <td>{% if c.incompleta %}Incompleta{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="ayuda">Todavía no se ha subido ningún Excel.</p>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Marcar o quitar un cierre, y recargar para ver el estado nuevo.
+  async function pedir(metodo, ruta, cuerpo) {
+    const opciones = { method: metodo, credentials: "same-origin", headers: {} };
+    if (cuerpo) {
+      opciones.headers["Content-Type"] = "application/json";
+      opciones.body = JSON.stringify(cuerpo);
+    }
+    return fetch(ruta, opciones);
+  }
+
+  document.querySelectorAll("form.cierre").forEach((formulario) => {
+    formulario.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      const error = formulario.querySelector(".error");
+      const respuesta = await pedir("POST", "/api/cierres", {
+        sucursal_id: Number(formulario.dataset.sucursal),
+        jornada: formulario.dataset.jornada,
+        motivo: formulario.motivo.value,
+      });
+      if (respuesta.ok) {
+        window.location.reload();
+      } else {
+        const datos = await respuesta.json().catch(() => ({}));
+        error.textContent = datos.detail || "No se pudo marcar el día.";
+        error.hidden = false;
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-quitar]").forEach((boton) => {
+    boton.addEventListener("click", async () => {
+      const respuesta = await pedir(
+        "DELETE", "/api/cierres/" + boton.dataset.sucursal + "/" + boton.dataset.jornada
+      );
+      if (respuesta.ok) window.location.reload();
+    });
+  });
+</script>
+{% endblock %}

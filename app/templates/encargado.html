@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block titulo %}Mi local · sushi-ops{% endblock %}
+{% block etiqueta %}Mi local{% endblock %}
+{% block clase_main %}panel-ancho{% endblock %}
+{% block consola %}{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="/static/encargado.css">{% endblock %}
+
+{% macro cuando(c) %}{{ c.subida_en[8:10] }}-{{ c.subida_en[5:7] }} {{ c.subida_en[11:16] }}{% endmacro %}
+{% macro lineas(n) %}{{ n }} {{ "línea" if n == 1 else "líneas" }}{% endmacro %}
+
+{% block contenido %}
+{% include "_nav.html" %}
+<div class="panel-cabecera">
+  <div>
+    <p class="ayuda">Mi local</p>
+    <h1>{{ sucursal_nombre }} · {{ jornada_larga }}</h1>
+  </div>
+  <span><a class="enlace-volver" href="/promedios">Promedios</a> · <a class="enlace-volver" href="/inicio">Mi ficha</a></span>
+</div>
+
+<form class="filtros" method="get" action="/encargado">
+  <label for="jornada">Día</label>
+  <select id="jornada" name="jornada">
+    {% for valor, texto in dias %}
+      <option value="{{ valor }}" {% if valor == jornada %}selected{% endif %}>{{ texto }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="secundario">Ver</button>
+</form>
+
+<section class="estado estado-{{ estado }}" data-estado="{{ estado }}" aria-label="Estado de las ventas">
+  {% if estado == "cargadas" %}
+    <h2>Ventas cargadas</h2>
+    {% if carga %}
+    <p>Última carga: {{ cuando(carga) }} por {{ carga.nombre_usuario }} · {{ lineas(carga.lineas_guardadas) }} guardadas.</p>
+    {% endif %}
+  {% elif estado == "incompleta" %}
+    <h2>Ventas incompletas</h2>
+    <p>La última carga ({{ cuando(carga) }} por {{ carga.nombre_usuario }}) tenía platos que no están en el catálogo. Lo gastado de este día puede estar incompleto.</p>
+    <a class="boton-grande" href="/subir">Subir ventas</a>
+  {% elif estado == "cerrado" %}
+    <h2>Local cerrado</h2>
+    <p>{{ cierre.texto }}. Lo marcó {{ cierre.usuario }}.</p>
+    <p class="ayuda">No hay ventas que subir para este día.</p>
+  {% else %}
+    <h2>Sin ventas</h2>
+    {% if falta_ayer %}
+    <p class="destacado">Falta subir las ventas de ayer.</p>
+    {% endif %}
+    <p>No hay ventas guardadas para este día.</p>
+    <a class="boton-grande" href="/subir">Subir ventas</a>
+  {% endif %}
+</section>
+
+<div class="areas">
+  {% for a in areas %}
+  <section class="area" data-area="{{ a.clave }}" aria-label="{{ a.nombre }}">
+    <div class="area-cabecera">
+      <h2 class="prioridad">{{ a.nombre }} <span>Prioridad 1</span></h2>
+      <a class="ver-todo" href="/panel?area={{ a.clave }}&jornada={{ jornada }}">Ver todo</a>
+    </div>
+    <div class="tiles tiles-grandes">
+      {% for i in a.insumos %}
+      <div class="tile {% if i.cantidad == 0 %}cero{% endif %}">
+        <span class="nombre">{{ i.nombre }}</span>
+        <span class="cifra"><span class="num">{{ i.valor }}</span><span class="medida">{{ i.medida }}</span></span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+
+<h2>Últimas cargas</h2>
+{% if cargas %}
+<ul class="cargas">
+  {% for c in cargas %}
+  <li class="carga">
+    <span class="carga-cuando">{{ cuando(c) }}</span>
+    <span class="carga-quien">{{ c.nombre_usuario }}</span>
+    <span class="carga-lineas">{{ lineas(c.lineas_guardadas) }}</span>
+    {% if c.incompleta %}<span class="carga-marca">Incompleta</span>{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="vacio">Todavía no se ha subido ningún Excel.</p>
+{% endif %}
+{% endblock %}

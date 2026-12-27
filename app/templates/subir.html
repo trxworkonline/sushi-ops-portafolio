@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block titulo %}Subir ventas · sushi-ops{% endblock %}
+{% block etiqueta %}Subir ventas{% endblock %}
+
+{% block contenido %}
+<h1>Subir ventas del día</h1>
+<p class="ayuda">
+  Al cerrar, descarga el detalle de ventas de Bsale y súbelo aquí.
+  Solo se guardan las ventas: el archivo no se conserva.
+  {% if usuario.sucursal_id %}Se guardan las de <strong>{{ usuario.sucursal_nombre }}</strong>.{% else %}Se guardan las de todas las sucursales.{% endif %}
+</p>
+
+<label for="archivo">Archivo de Bsale (.xlsx)</label>
+<input type="file" id="archivo" accept=".xlsx">
+<button type="button" id="subir" class="primario">Subir ventas</button>
+<p id="estado" class="resultado" aria-live="polite"></p>
+
+<div id="resumen" hidden>
+  <dl class="ficha">
+    <dt>Guardadas</dt><dd id="r-guardadas"></dd>
+    <dt>Ya estaban</dt><dd id="r-repetidas"></dd>
+    <dt>No entraron</dt><dd id="r-avisos"></dd>
+  </dl>
+  <p id="r-incompleta" class="error" hidden>
+    El día quedó incompleto: hay platos que no están en el catálogo.
+  </p>
+  <table id="tabla-avisos" class="tabla" hidden>
+    <thead><tr><th>Fila</th><th>Motivo</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p id="r-mas" class="ayuda" hidden></p>
+</div>
+
+<a class="enlace-volver" href="/inicio">Volver a mi ficha</a>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const estado = document.getElementById("estado");
+  const resumen = document.getElementById("resumen");
+  const boton = document.getElementById("subir");
+
+  function mostrarEstado(texto, bueno) {
+    estado.textContent = texto;
+    estado.className = "resultado " + (bueno ? "ok" : "no");
+  }
+
+  boton.addEventListener("click", async () => {
+    const archivo = document.getElementById("archivo").files[0];
+    resumen.hidden = true;
+    if (!archivo) {
+      mostrarEstado("Elige primero el archivo .xlsx.", false);
+      return;
+    }
+    boton.disabled = true;
+    mostrarEstado("Subiendo…", true);
+    const { estado: codigo, datos } = await subirArchivo("/api/cargas", archivo);
+    boton.disabled = false;
+
+    if (codigo !== 200) {
+      mostrarEstado((datos && datos.detail) || "No se pudo subir el archivo.", false);
+      return;
+    }
+    mostrarEstado("Carga lista.", true);
+    document.getElementById("r-guardadas").textContent = datos.guardadas;
+    document.getElementById("r-repetidas").textContent = datos.repetidas;
+    document.getElementById("r-avisos").textContent = datos.avisos;
+    document.getElementById("r-incompleta").hidden = !datos.incompleta;
+
+    const cuerpo = document.querySelector("#tabla-avisos tbody");
+    cuerpo.replaceChildren();
+    for (const a of datos.lista_avisos) {
+      const fila = document.createElement("tr");
+      for (const texto of [a.fila === null ? "" : a.fila, a.motivo]) {
+        const celda = document.createElement("td");
+        celda.textContent = texto; // textContent: nunca se interpreta como HTML
+        fila.appendChild(celda);
+      }
+      cuerpo.appendChild(fila);
+    }
+    document.getElementById("tabla-avisos").hidden = datos.lista_avisos.length === 0;
+    const mas = document.getElementById("r-mas");
+    mas.hidden = datos.avisos <= datos.lista_avisos.length;
+    mas.textContent = "Se muestran los primeros " + datos.lista_avisos.length + " de " + datos.avisos + " avisos.";
+    resumen.hidden = false;
+  });
+</script>
+{% endblock %}

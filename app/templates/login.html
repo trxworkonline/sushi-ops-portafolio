@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block titulo %}Iniciar sesión · sushi-ops{% endblock %}
+{% block etiqueta %}Inicio de sesión{% endblock %}
+{% block consola %}{% endblock %}
+
+{% block contenido %}
+<h1>Iniciar sesión</h1>
+<p class="ayuda">Entra con tu usuario y tu clave.</p>
+
+<form id="formulario-login" autocomplete="off">
+  <label for="usuario">Usuario</label>
+  <input id="usuario" name="usuario" type="text" required maxlength="60" autofocus>
+
+  <label for="clave">Clave</label>
+  <input id="clave" name="clave" type="password" required maxlength="200">
+
+  <p id="error" class="error" role="alert" hidden></p>
+  <button type="submit" class="primario">Entrar</button>
+</form>
+
+<details class="prueba">
+  <summary>Usuarios de prueba</summary>
+  <p class="ayuda">Todos son inventados. Pulsa uno para rellenar el usuario; las claves están en <code>app/seed.py</code>.</p>
+  <div class="chips">
+    <button type="button" class="chip" data-usuario="trabajador.centro">trabajador.centro</button>
+    <button type="button" class="chip" data-usuario="barra.centro">barra.centro</button>
+    <button type="button" class="chip" data-usuario="salon.centro">salon.centro</button>
+    <button type="button" class="chip" data-usuario="encargado.centro">encargado.centro</button>
+    <button type="button" class="chip" data-usuario="encargado.costanera">encargado.costanera</button>
+    <button type="button" class="chip" data-usuario="supervisor">supervisor</button>
+  </div>
+</details>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const formulario = document.getElementById("formulario-login");
+  const error = document.getElementById("error");
+
+  document.querySelectorAll(".chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      document.getElementById("usuario").value = chip.dataset.usuario;
+      document.getElementById("clave").focus();
+    });
+  });
+
+  formulario.addEventListener("submit", async (evento) => {
+    evento.preventDefault();
+    error.hidden = true;
+    const { estado, datos } = await llamar("POST", "/api/login", {
+      usuario: formulario.usuario.value,
+      clave: formulario.clave.value,
+    });
+    if (estado === 200) {
+      window.location.href = "/inicio";
+    } else {
+      error.textContent = typeof datos?.detail === "string" ? datos.detail
+        : "No se pudo iniciar sesión (código " + estado + ").";
+      error.hidden = false;
+      formulario.clave.value = "";
+      formulario.clave.focus();
+    }
+  });
+</script>
+{% endblock %}

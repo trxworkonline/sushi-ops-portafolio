@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}sushi-ops{% endblock %}</title>
+  <link rel="stylesheet" href="/static/estilo.css">
+  {% block estilos %}{% endblock %}
+</head>
+<body>
+  <header class="barra">
+    <span class="marca">sushi-ops</span>
+    <span class="version">v1.0 · datos de prueba</span>
+  </header>
+  <main class="{% block clase_main %}dos-columnas{% endblock %}">
+    <section class="tarjeta" aria-label="{% block etiqueta %}{% endblock %}">
+      {% block contenido %}{% endblock %}
+    </section>
+    {% block consola %}
+    <section class="consola" aria-label="Consola de peticiones">
+      <div class="consola-cabecera">
+        <span>Consola: lo que hace la página</span>
+        <button type="button" id="limpiar-consola" class="enlace">Limpiar</button>
+      </div>
+      <div id="consola-lineas" class="consola-lineas" aria-live="polite"></div>
+    </section>
+    {% endblock %}
+  </main>
+  <script src="/static/consola.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

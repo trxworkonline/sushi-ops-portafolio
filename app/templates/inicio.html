@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block titulo %}Ficha · sushi-ops{% endblock %}
+{% block etiqueta %}Ficha del usuario{% endblock %}
+
+{% block contenido %}
+<h1>Hola, {{ usuario.nombre_usuario }}</h1>
+<p class="ayuda">Esta es tu ficha.</p>
+
+<dl class="ficha">
+  <dt>Usuario</dt>
+  <dd>{{ usuario.nombre_usuario }}</dd>
+  <dt>Rol</dt>
+  <dd><span class="rol rol-{{ usuario.rol }}">{{ usuario.rol }}</span></dd>
+  <dt>Sucursal</dt>
+  {% if usuario.sucursal_id %}
+    <dd>{{ usuario.sucursal_nombre }} <span class="ayuda">({{ usuario.sucursal_enfoque }})</span></dd>
+  {% else %}
+    <dd>Todas las sucursales</dd>
+  {% endif %}
+</dl>
+
+{% include "_nav.html" %}
+
+{% if usuario.rol == "encargado" %}
+<a class="primario" href="/encargado" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box">Mi local</a>
+{% elif usuario.rol == "supervisor" %}
+<a class="primario" style="display:block;text-align:center;text-decoration:none;margin:0 0 8px" href="/supervisor">Todas las sucursales</a>
+<p class="ayuda">Un vistazo a lo gastado en cada sucursal y quién subió las ventas.</p>
+{% endif %}
+
+{% if usuario.rol in ("encargado", "supervisor") %}
+<h2>Promedios</h2>
+<p class="ayuda">Cuánto se suele gastar en un día como hoy.</p>
+<a class="enlace-volver" href="/promedios">Ver promedios</a>
+{% endif %}
+
+<h2>Consumo del día</h2>
+<p class="ayuda">Cuánto se gastó de cada insumo, por prioridad.</p>
+<a class="enlace-volver" href="/panel">Ver el panel de consumo</a>
+
+{% if usuario.rol in ("encargado", "supervisor") %}
+<h2>Ventas</h2>
+<p class="ayuda">Sube el Excel de ventas que descargas de Bsale al cerrar.</p>
+<a class="enlace-volver" href="/subir">Subir ventas del día</a>
+{% endif %}
+
+<button type="button" id="cerrar-sesion" class="secundario">Cerrar sesión</button>
+{% endblock %}
+
+{% block consola %}{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById("cerrar-sesion").addEventListener("click", async () => {
+    await llamar("POST", "/api/logout");
+    window.location.href = "/login";
+  });
+</script>
+{% endblock %}

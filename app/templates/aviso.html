@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block titulo %}¿Me alcanza? · sushi-ops{% endblock %}
+{% block etiqueta %}¿Me alcanza?{% endblock %}
+{% block clase_main %}panel-ancho{% endblock %}
+{% block consola %}{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="/static/aviso.css">{% endblock %}
+
+{% macro tarjetas(lista) %}
+<div class="avisos">
+  {% for i in lista %}
+  <article class="alerta nivel-{{ i.nivel }}" data-insumo="{{ i.id }}" data-nivel="{{ i.nivel }}">
+    <h4>{{ i.nombre }}</h4>
+    <p class="nivel"><span aria-hidden="true">{{ i.signo }}</span> {{ i.palabra }}</p>
+    {% if i.cuanto %}<p class="cuanto">{{ i.cuanto }}</p>{% endif %}
+    <p class="detalle">{% if i.hay_texto %}Hay {{ i.hay_texto }} · {% endif %}se usa {{ i.se_usa }}</p>
+    {% if not i.confiable %}<p class="poco-confiable">Todavía no confiable</p>{% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% block contenido %}
+<div class="panel-cabecera">
+  <div>
+    <p class="ayuda">{{ dia_largo }}</p>
+    <h1>¿Me alcanza?</h1>
+  </div>
+  <a class="enlace-volver" href="/inicio">Mi ficha</a>
+</div>
+{% include "_nav.html" %}
+
+{% if es_supervisor %}
+<form class="filtros" method="get" action="/aviso">
+  <label for="sucursal">Sucursal</label>
+  <select id="sucursal" name="sucursal">
+    <option value="">Todas</option>
+    {% for s in sucursales %}<option value="{{ s.id }}" {% if s.id == elegida %}selected{% endif %}>{{ s.nombre }}</option>{% endfor %}
+  </select>
+  <button type="submit" class="secundario">Ver</button>
+</form>
+{% endif %}
+
+{% for local in locales %}
+<section class="local" data-sucursal="{{ local.id }}" aria-label="{{ local.nombre }}">
+  <h2>{{ local.nombre }} <span class="tipo-dia">Día {{ local.tipo }}</span></h2>
+  {% for a in local.areas %}
+    <h3>{{ a.nombre }}</h3>
+    {{ tarjetas(a.insumos) }}
+    {% if a.aparte %}
+    <details>
+      <summary>Prioridad 3, no se cuenta cada mañana ({{ a.aparte|length }})</summary>
+      {{ tarjetas(a.aparte) }}
+    </details>
+    {% endif %}
+  {% else %}
+    <p class="vacio">Todavía no hay datos para calcular el aviso.</p>
+  {% endfor %}
+</section><!-- fin sucursal -->
+{% endfor %}
+{% endblock %}

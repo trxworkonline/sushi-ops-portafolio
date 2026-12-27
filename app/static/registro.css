@@ -1,0 +1,24 @@
+/* Contar, cantidades e historial: pensado para el celular. */
+.anotar, .lineas { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.insumo { border: 1px solid var(--linea); border-radius: 10px; padding: 12px 14px; }
+.insumo-cabecera { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.insumo-cabecera label { margin: 0; font-size: 1.05rem; }
+.insumo-cabecera .ayuda, .lineas .ayuda { margin: 0; }
+.llevas { margin: 4px 0 8px; font-size: 0.95rem; }
+.sin-contar { color: var(--suave); }
+.campo { display: flex; align-items: center; gap: 10px; }
+.campo input { font-size: 1.4rem; max-width: 12em; }
+.campo .medida { font-weight: 600; color: var(--suave); }
+.insumo .resultado { margin: 6px 0; font-weight: 600; }
+.botones { display: flex; flex-wrap: wrap; gap: 8px; }
+.botones button, .lineas button {
+  min-height: 44px; padding: 8px 16px; border-radius: 8px; font-weight: 600;
+  border: 1px solid var(--acento); background: var(--acento); color: #fff;
+}
+.botones button { flex: 1 1 10em; }
+.botones button.suave, .lineas button.suave { background: transparent; color: var(--acento); }
+.botones button:disabled, .lineas button:disabled { opacity: 0.5; }
+.lineas li {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  border-bottom: 1px solid var(--linea); padding: 8px 0;
+}

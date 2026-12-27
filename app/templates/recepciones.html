@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block titulo %}Recepción de mercadería · sushi-ops{% endblock %}
+{% block etiqueta %}Recepción de mercadería{% endblock %}
+{% block clase_main %}panel-ancho{% endblock %}
+{% block consola %}{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="/static/registro.css">{% endblock %}
+
+{% block contenido %}
+<div class="panel-cabecera" data-sucursal="{{ sucursal_id }}">
+  <div>
+    <p class="ayuda">Recepción de mercadería</p>
+    <h1>{{ sucursal_nombre }} · {{ dia_largo }}</h1>
+  </div>
+  <a class="enlace-volver" href="/inicio">Mi ficha</a>
+</div>
+{% include "_nav.html" %}
+<p class="ayuda">Escribe en kilos o litros; la coma o el punto marcan los decimales (2,5 son dos kilos y medio).
+  Antes de guardar verás en palabras lo que se va a anotar.</p>
+<p class="ayuda"><strong>Sumar recepción</strong> es lo que llegó hoy: se suma a lo que ya llegó.</p>
+
+{% for area, insumos in grupos %}
+<h2 class="prioridad">{{ area }}</h2>
+<ul class="anotar">
+  {% for i in insumos %}
+  <li class="insumo" data-insumo="{{ i.id }}">
+    <div class="insumo-cabecera">
+      <label for="c-{{ i.id }}">{{ i.nombre }}</label>
+      <span class="ayuda">Prioridad {{ i.prioridad }}</span>
+    </div>
+    <p class="llevas">
+      {% if i.recibido %}Recibido hoy: <strong>{{ i.recibido }}</strong>{% else %}<span class="sin-contar">Nada recibido</span>{% endif %}
+    </p>
+    <div class="campo">
+      <input id="c-{{ i.id }}" type="text" autocomplete="off" maxlength="20"
+             inputmode="{{ 'numeric' if i.unidad == 'un' else 'decimal' }}">
+      <span class="medida">{{ i.medida }}</span>
+    </div>
+    <p class="resultado" aria-live="polite"></p>
+    <div class="botones">
+      <button type="button" data-guardar="recepciones">Sumar recepción</button>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% endfor %}
+
+<h2 class="prioridad">Recepciones de hoy</h2>
+{% if recepciones %}
+<ul class="lineas">
+  {% for r in recepciones %}
+  <li>
+    <span><strong>{{ r.nombre }}</strong> · {{ r.en_palabras }}<br>
+      <span class="ayuda">{{ r.hora }} por {{ r.nombre_usuario }}</span></span>
+    <button type="button" class="suave" data-borrar="{{ r.id }}" data-texto="{{ r.en_palabras }} de {{ r.nombre }}">Borrar</button>
+  </li>
+  {% endfor %}
+</ul>
+<p class="resultado" id="estado-borrar" aria-live="polite"></p>
+{% else %}
+<p class="vacio">Todavía no se ha anotado ninguna.</p>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}<script src="/static/registro.js"></script>{% endblock %}

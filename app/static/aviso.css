@@ -1,0 +1,20 @@
+/* El aviso "¿me alcanza?": una columna en el celular. El nivel se dice con signo, palabra y borde. */
+.local { margin-top: 24px; }
+.local h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.local h3 { margin: 16px 0 8px; font-size: 1rem; }
+.tipo-dia { font-size: 0.85rem; font-weight: 400; color: var(--suave); }
+.avisos { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
+.alerta { border: 1px solid var(--linea); border-left: 8px solid var(--linea); border-radius: 10px; padding: 10px 14px; background: var(--papel); min-width: 0; }
+.alerta h4 { margin: 0; font-size: 0.95rem; overflow-wrap: anywhere; }
+.alerta p { margin: 2px 0 0; }
+.alerta .nivel { font-size: 1.15rem; font-weight: 800; }
+.alerta .cuanto { font-size: 1.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.alerta .detalle, .alerta .poco-confiable { font-size: 0.85rem; color: var(--suave); }
+.alerta .poco-confiable { font-style: italic; }
+.nivel-falta { border-left-color: var(--no); background: #fbe9e6; }
+.nivel-poco { border-left-color: #b7791f; border-left-style: dashed; background: #fbf3e2; }
+.nivel-alcanza { border-left-color: var(--ok); }
+.nivel-sobra { border-left-color: #2b5f8f; border-left-style: double; background: #e8f0f7; }
+.nivel-sin-contar { border-style: dashed; }
+.local details { margin-top: 10px; }
+.local summary { cursor: pointer; color: var(--suave); margin-bottom: 8px; }

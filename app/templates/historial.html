@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block titulo %}Historial · sushi-ops{% endblock %}
+{% block etiqueta %}Historial{% endblock %}
+{% block clase_main %}panel-ancho{% endblock %}
+{% block consola %}{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="/static/registro.css">{% endblock %}
+
+{% block contenido %}
+<div class="panel-cabecera">
+  <div>
+    <p class="ayuda">Historial de cambios</p>
+    <h1>{% if es_supervisor %}{% for s in sucursales if s.id == sucursal_id %}{{ s.nombre }}{% else %}Todas las sucursales{% endfor %}{% else %}{{ sucursal_nombre }}{% endif %}</h1>
+  </div>
+  <a class="enlace-volver" href="/inicio">Mi ficha</a>
+</div>
+{% include "_nav.html" %}
+
+{% if es_supervisor %}
+<form class="filtros" method="get" action="/historial">
+  <label for="sucursal">Sucursal</label>
+  <select id="sucursal" name="sucursal" onchange="this.form.submit()">
+    {% for s in sucursales %}<option value="{{ s.id }}" {% if s.id == sucursal_id %}selected{% endif %}>{{ s.nombre }}</option>{% endfor %}
+  </select>
+  <button type="submit" class="secundario">Ver</button>
+  <a href="/historial">Ver todas</a>
+</form>
+{% endif %}
+
+{% if lineas %}
+<ul class="lineas">
+  {% for l in lineas %}
+  <li>
+    <span>
+      <span class="ayuda">{{ l.cuando }} · {{ l.nombre_usuario }}{% if es_supervisor %} · {{ l.sucursal }}{% endif %}</span><br>
+      <strong>{{ l.accion }}: {{ l.detalle }}</strong><br>
+      Antes: {{ l.antes if l.antes is not none else "sin dato" }} · Quedó: {{ l.despues if l.despues is not none else "borrado" }}
+    </span>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="vacio">No hay cambios anotados.</p>
+{% endif %}
+
+<p>
+  {% set filtro = "&sucursal=" ~ sucursal_id if es_supervisor and sucursal_id else "" %}
+  {% if pagina > 1 %}<a href="/historial?pagina={{ pagina - 1 }}{{ filtro }}">Más nuevos</a>{% endif %}
+  {% if hay_mas %}<a href="/historial?pagina={{ pagina + 1 }}{{ filtro }}">Más antiguos</a>{% endif %}
+</p>
+{% endblock %}

@@ -1,0 +1,29 @@
+/* Pantalla "Mi local" del encargado: pensada para celular, tres áreas lado a lado en pantalla ancha. */
+.estado { border: 1px solid var(--linea); border-left-width: 6px; border-radius: 10px; padding: 14px 16px; margin: 0 0 20px; background: var(--papel); }
+.estado h2 { margin: 0 0 4px; font-size: 1.15rem; }
+.estado p { margin: 0 0 10px; }
+.estado-cargadas { border-left-color: var(--ok); }
+.estado-incompleta { border-left-color: #b7791f; background: #fbf3e2; }
+.estado-sin-ventas { border-left-color: var(--no); }
+.estado .destacado { font-size: 1.15rem; font-weight: 800; color: var(--no); }
+.boton-grande {
+  display: block; text-align: center; padding: 16px 20px; border-radius: 10px;
+  background: var(--acento); color: #fff; font-size: 1.15rem; font-weight: 700; text-decoration: none;
+}
+.boton-grande:hover { background: var(--acento-oscuro); }
+
+.areas { display: grid; gap: 24px; grid-template-columns: 1fr; margin-bottom: 8px; }
+.area-cabecera { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.area-cabecera .prioridad { margin: 0 0 8px; }
+.ver-todo { color: var(--acento); font-weight: 600; white-space: nowrap; }
+@media (min-width: 900px) {
+  .areas { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+}
+
+.cargas { list-style: none; margin: 8px 0 0; padding: 0; }
+.carga { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 10px 0; border-bottom: 1px solid var(--linea); }
+.carga-cuando { font-weight: 700; }
+.carga-lineas { color: var(--suave); }
+.carga-marca { color: #8a5a10; background: #fbf3e2; border-radius: 6px; padding: 0 8px; font-size: 0.9rem; }
+
+.estado-cerrado { border-left-color: #6b7280; background: #f3f4f6; }

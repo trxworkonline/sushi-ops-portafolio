@@ -1,0 +1,32 @@
+/* Pantalla del supervisor: una columna en el celular, sucursales lado a lado en pantalla ancha */
+.sucursales { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 8px; }
+@media (min-width: 800px) {
+  .sucursales { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); align-items: start; }
+}
+.sucursal { border: 1px solid var(--linea); border-radius: 12px; padding: 14px; background: var(--fondo); min-width: 0; }
+.sucursal header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.sucursal h2 { margin: 0; font-size: 1.25rem; }
+.enfoque { color: var(--suave); font-size: 0.85rem; border: 1px solid var(--linea); border-radius: 999px; padding: 1px 10px; background: var(--papel); }
+.estado { margin: 10px 0 6px; font-size: 0.95rem; }
+.estado-ok strong { color: var(--ok); }
+.estado-incompleta strong { color: #8a5a10; }
+.estado-sin strong { color: var(--suave); }
+.aviso-ayer { border-left-color: var(--no); background: #fbe9e6; font-weight: 700; margin: 6px 0; }
+.sucursal .aviso { margin: 6px 0; }
+.area { margin-top: 14px; }
+.area h3 { margin: 0 0 6px; font-size: 1rem; }
+.area h3 a { color: var(--tinta); text-decoration: none; display: inline-block; padding: 4px 0; }
+.area h3 a:hover { color: var(--acento); }
+.mini-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 120px), 1fr)); gap: 8px; }
+.mini-tile { background: var(--papel); border: 1px solid var(--linea); border-top: 4px solid var(--tinta); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 0; min-width: 0; }
+.mini-tile .nombre { font-size: 0.8rem; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.mini-tile .num { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+.mini-tile .medida { font-size: 0.85rem; color: var(--suave); font-weight: 600; }
+.mini-tile.cero { border-top-color: var(--linea); }
+.mini-tile.cero .num { color: #b9b3ab; }
+.tabla-scroll { overflow-x: auto; }
+
+.estado-cerrado { color: #4b5563; }
+form.cierre { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 12px; }
+form.cierre label { font-size: 0.9rem; }
+form.cierre .error { flex-basis: 100%; margin: 0; }

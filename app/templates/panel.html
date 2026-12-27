@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block titulo %}Consumo del día · sushi-ops{% endblock %}
+{% block etiqueta %}Panel de consumo{% endblock %}
+{% block clase_main %}panel-ancho{% endblock %}
+{% block consola %}{% endblock %}
+
+{% macro ultima(c) %}{{ c.subida_en[8:10] }}-{{ c.subida_en[5:7] }} {{ c.subida_en[11:16] }}{% endmacro %}
+
+{% block contenido %}
+<div class="panel-cabecera">
+  <div>
+    <p class="ayuda">{{ sucursal_nombre }} · {{ nombres_area[area] }}</p>
+    <h1>{% if jornada %}Consumo del {{ jornada_larga }}{% else %}Consumo del día{% endif %}</h1>
+  </div>
+  <a class="enlace-volver" href="/inicio">Mi ficha</a>
+</div>
+
+{% if areas|length > 1 %}
+<nav class="pestanas" aria-label="Área">
+  {% for a in areas %}
+    <a href="/panel?area={{ a }}&sucursal={{ sucursal_id }}{% if jornada %}&jornada={{ jornada }}{% endif %}"
+       {% if a == area %}aria-current="page"{% endif %}>{{ nombres_area[a] }}</a>
+  {% endfor %}
+</nav>
+{% endif %}
+
+{% if es_supervisor or jornadas %}
+<form class="filtros" method="get" action="/panel">
+  <input type="hidden" name="area" value="{{ area }}">
+  {% if es_supervisor %}
+  <label for="sucursal">Sucursal</label>
+  <select id="sucursal" name="sucursal">
+    {% for s in sucursales %}
+      <option value="{{ s.id }}" {% if s.id == sucursal_id %}selected{% endif %}>{{ s.nombre }}</option>
+    {% endfor %}
+  </select>
+  {% endif %}
+  {% if jornadas %}
+  <label for="jornada">Día</label>
+  <select id="jornada" name="jornada">
+    {% for valor, texto in jornadas %}
+      <option value="{{ valor }}" {% if valor == jornada %}selected{% endif %}>{{ texto }}</option>
+    {% endfor %}
+  </select>
+  {% endif %}
+  <button type="submit" class="secundario">Ver</button>
+</form>
+{% endif %}
+
+{% if puede_subir %}
+<p class="ayuda">
+  {% if cargas %}Última carga: {{ ultima(cargas[0]) }} por {{ cargas[0].nombre_usuario }}.{% else %}Todavía no se ha subido ningún Excel.{% endif %}
+  <a href="/subir">Subir ventas</a>
+</p>
+{% if ultima_incompleta %}
+<p class="aviso">El día puede estar incompleto: la última carga tenía platos que no están en el catálogo.</p>
+{% endif %}
+{% endif %}
+
+{% if not grupos %}
+<p class="vacio">Todavía no hay ventas cargadas para esta sucursal. Cuando el Encargado suba el Excel del cierre, aquí aparece lo que se gastó.</p>
+{% else %}
+
+{% if grupos[1] %}
+<h2 class="prioridad">Prioridad 1 <span>{{ grupos[1]|length }} insumos</span></h2>
+<div class="tiles tiles-grandes">
+  {% for i in grupos[1] %}
+  <div class="tile {% if i.cantidad == 0 %}cero{% endif %}">
+    <span class="nombre">{{ i.nombre }}</span>
+    <span class="cifra"><span class="num">{{ i.valor }}</span><span class="medida">{{ i.medida }}</span></span>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if grupos[2] %}
+<h2 class="prioridad">Prioridad 2 <span>{{ grupos[2]|length }} insumos</span></h2>
+<div class="tiles tiles-chicos">
+  {% for i in grupos[2] %}
+  <div class="tile {% if i.cantidad == 0 %}cero{% endif %}">
+    <span class="nombre">{{ i.nombre }}</span>
+    <span class="cifra"><span class="num">{{ i.valor }}</span><span class="medida">{{ i.medida }}</span></span>
+  </div>
+  {% endfor %}
+</div>
+
+{% endif %}
+
+{% if grupos[3] %}
+<details class="prioridad-3">
+  <summary>Prioridad 3 <span>{{ grupos[3]|length }} insumos</span></summary>
+  <div class="tiles tiles-chicos">
+    {% for i in grupos[3] %}
+    <div class="tile {% if i.cantidad == 0 %}cero{% endif %}">
+      <span class="nombre">{{ i.nombre }}</span>
+      <span class="cifra"><span class="num">{{ i.valor }}</span><span class="medida">{{ i.medida }}</span></span>
+    </div>
+    {% endfor %}
+  </div>
+</details>
+{% endif %}
+{% endif %}
+
+{% if es_supervisor and cargas %}
+<h2>Quién subió qué</h2>
+<table class="tabla">
+  <thead><tr><th>Cuándo</th><th>Usuario</th><th>Guardadas</th><th>Ya estaban</th><th></th></tr></thead>
+  <tbody>
+    {% for c in cargas %}
+    <tr>
+      <td>{{ ultima(c) }}</td>
+      <td>{{ c.nombre_usuario }}</td>
+      <td>{{ c.lineas_guardadas }}</td>
+      <td>{{ c.lineas_repetidas }}</td>
+      <td>{% if c.incompleta %}Incompleta{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

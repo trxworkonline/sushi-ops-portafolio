@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block titulo %}Promedios · sushi-ops{% endblock %}
+{% block etiqueta %}Promedios{% endblock %}
+{% block clase_main %}panel-ancho{% endblock %}
+{% block consola %}{% endblock %}
+{% block estilos %}<link rel="stylesheet" href="/static/encargado.css">{% endblock %}
+
+{% macro tiles(lista, grandes) %}
+<div class="tiles {{ "tiles-grandes" if grandes else "tiles-chicos" }}">
+  {% for i in lista %}
+  <div class="tile">
+    <span class="nombre">{{ i.nombre }}</span>
+    <span class="cifra"><span class="num">{{ i.valor }}</span><span class="medida">{{ i.medida }}</span></span>
+    {% if not i.confiable %}<span class="ayuda">Con {{ i.dias }} {{ "día" if i.dias == 1 else "días" }}: todavía no es confiable</span>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% block contenido %}
+<div class="panel-cabecera">
+  <div>
+    <p class="ayuda">Lo que se suele gastar</p>
+    <h1>{{ sucursal_nombre }} · {{ dia_largo }}</h1>
+  </div>
+  <a class="enlace-volver" href="/inicio">Mi ficha</a>
+</div>
+
+<form class="filtros" method="get" action="/promedios">
+  {% if es_supervisor %}
+  <label for="sucursal">Sucursal</label>
+  <select id="sucursal" name="sucursal">
+    {% for s in sucursales %}<option value="{{ s.id }}" {% if s.id == sucursal_id %}selected{% endif %}>{{ s.nombre }}</option>{% endfor %}
+  </select>
+  {% endif %}
+  <label for="dia">Día</label>
+  <input type="date" id="dia" name="dia" value="{{ dia }}">
+  <label for="area">Área</label>
+  <select id="area" name="area">
+    {% for clave, texto in nombres_area.items() %}<option value="{{ clave }}" {% if clave == area %}selected{% endif %}>{{ texto }}</option>{% endfor %}
+  </select>
+  <button type="submit" class="secundario">Ver</button>
+</form>
+
+<section class="estado estado-cerrado" data-tipo="{{ tipo }}" aria-label="Tipo de día">
+  <h2>Día {{ tipo }}</h2>
+  <p class="ayuda">Promedio de los últimos 6 días iguales con ventas; los 3 más recientes cuentan doble.</p>
+</section>
+
+{% if grupos[1] or grupos[2] or grupos[3] %}
+  {% if grupos[1] %}<h2 class="prioridad">Prioridad 1</h2>{{ tiles(grupos[1], true) }}{% endif %}
+  {% if grupos[2] %}<h2 class="prioridad">Prioridad 2</h2>{{ tiles(grupos[2], false) }}{% endif %}
+  {% if grupos[3] %}<details><summary>Prioridad 3 ({{ grupos[3]|length }})</summary>{{ tiles(grupos[3], false) }}</details>{% endif %}
+{% else %}
+<p class="vacio">Sin datos para este día.</p>
+{% endif %}
+{% endblock %}

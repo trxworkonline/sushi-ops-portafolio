@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block titulo %}Feriados y promociones · sushi-ops{% endblock %}
+{% block etiqueta %}Feriados y promociones{% endblock %}
+{% block clase_main %}panel-ancho{% endblock %}
+{% block consola %}{% endblock %}
+
+{% block contenido %}
+<div class="panel-cabecera">
+  <h1>Feriados y promociones</h1>
+  <a class="enlace-volver" href="/inicio">Mi ficha</a>
+</div>
+{% include "_nav.html" %}
+<p class="ayuda">Un día marcado se prepara como fuerte. El local abre igual.</p>
+
+<form id="marcar" class="filtros">
+  <label for="sucursal">Sucursal</label>
+  <select id="sucursal" name="sucursal">
+    {% for s in sucursales %}<option value="{{ s.id }}">{{ s.nombre }}</option>{% endfor %}
+  </select>
+  <label for="dia">Día</label>
+  <input type="date" id="dia" name="dia" value="{{ hoy }}" required>
+  <label for="motivo">Motivo</label>
+  <select id="motivo" name="motivo">
+    {% for clave, texto in motivos.items() %}<option value="{{ clave }}">{{ texto }}</option>{% endfor %}
+  </select>
+  <button type="submit" class="secundario">Marcar día</button>
+</form>
+<p id="error" class="error" role="alert" hidden></p>
+
+<h2>Días marcados</h2>
+{% if dias %}
+<div class="tabla-scroll">
+<table class="tabla">
+  <thead><tr><th>Día</th><th>Sucursal</th><th>Motivo</th><th>Lo marcó</th><th></th></tr></thead>
+  <tbody>
+    {% for d in dias %}
+    <tr>
+      <td>{{ d.dia_largo }} <span class="ayuda">{{ d.jornada }}</span></td>
+      <td>{{ d.sucursal }}</td>
+      <td>{{ d.texto }}</td>
+      <td>{{ d.usuario }}</td>
+      <td><button type="button" class="secundario" data-quitar data-sucursal="{{ d.sucursal_id }}" data-dia="{{ d.jornada }}">Quitar</button></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="ayuda">No hay días marcados.</p>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const error = document.getElementById("error");
+
+  async function pedir(ruta, opciones) {
+    error.hidden = true;
+    const respuesta = await fetch(ruta, { credentials: "same-origin", ...opciones });
+    if (respuesta.ok) {
+      window.location.reload();
+      return;
+    }
+    const datos = await respuesta.json().catch(() => ({}));
+    error.textContent = typeof datos.detail === "string" ? datos.detail : "No se pudo guardar el cambio.";
+    error.hidden = false;
+  }
+
+  document.getElementById("marcar").addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    const formulario = evento.target;
+    pedir("/api/sucursales/" + formulario.sucursal.value + "/dias-especiales", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ dia: formulario.dia.value, motivo: formulario.motivo.value }),
+    });
+  });
+
+  document.querySelectorAll("[data-quitar]").forEach((boton) => {
+    boton.addEventListener("click", () => {
+      pedir("/api/sucursales/" + boton.dataset.sucursal + "/dias-especiales/" + boton.dataset.dia, {
+        method: "DELETE",
+      });
+    });
+  });
+</script>
+{% endblock %}
