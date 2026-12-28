@@ -10,7 +10,7 @@ Lo estoy construyendo para aprender a trabajar con IA. Yo decido qué se constru
 
 Me estoy preparando para trabajar como AI Engineer o Forward Deployed Engineer, que en pocas palabras es llevar la IA a un negocio real: entender cómo trabaja la gente, construir lo que necesita y hacerlo funcionar.
 
-Es un proyecto de aprendizaje, pero tiene un destino. Más adelante quiero ayudar a mi mejor amigo a crear un software para una hamburguesería. La idea es la misma, cambiando los datos: platos, recetas, insumos y reglas.
+Es un proyecto de aprendizaje, pero tiene un destino. Más adelante quiero implementar este software, junto con mi mejor amigo, en la hamburguesería que él tiene a cargo. Tienen muchos sistemas antiguos que no están acoplados del todo a ellos y les están dando problemas. La idea es la misma, cambiando los datos: platos, recetas, insumos y reglas.
 
 Trabajo con el plan de Claude de unos 20 dólares al mes. Por eso el método de la [guía](#guía-del-bloque-2) cuida tanto los tokens: decidir en un chat, mandar cada tarea a un agente, usar el modelo barato cuando alcanza y dejar las decisiones por escrito. Quiero mostrar que con ese plan, orden y disciplina se puede construir un sistema que funciona sin gastar dólares y dólares.
 
