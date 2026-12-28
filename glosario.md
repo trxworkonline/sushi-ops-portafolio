@@ -82,3 +82,26 @@ Redactado con IA (Claude) como referencia del proyecto. Los ejemplos usan el cas
 | Caso de uso | Cómo alguien usa el sistema para lograr algo, paso a paso. | Registrar las ventas del día. |
 | Impacto y esfuerzo | Cuánto duele un problema frente a cuánto cuesta resolverlo, para priorizar. | Feriados: impacto 3, esfuerzo 1. |
 | Métrica, línea de base y meta | Lo que se mide, cuánto es hoy y cuánto se quiere lograr. | Quiebres por fin de semana: hoy 6, meta 2. |
+
+## Bloque 2: app base y pruebas
+
+Redactado por la IA (Claude).
+
+| Término | Definición | Ejemplo en el proyecto |
+|---|---|---|
+| Frontend | La parte que la persona ve y toca en el navegador. | La pantalla de conteo que se llena desde el celular. |
+| Backend | La parte que corre en el servidor: aplica las reglas y guarda los datos. | El código que decide si un insumo alcanza. |
+| API | Conjunto de direcciones por las que un programa pide o envía datos a otro. | `GET /api/sucursales/{id}/alcanza` devuelve el aviso de una sucursal. |
+| HTTP | Las reglas con que el navegador y el servidor se piden y responden cosas. | `GET` para consultar y `POST` para subir el Excel. |
+| Código de estado | Número de la respuesta HTTP que dice cómo le fue a la petición. | 200 salió bien, 401 sin sesión, 403 sin permiso, 409 choca con lo que ya hay. |
+| Autenticación | Comprobar quién eres. | Iniciar sesión con usuario y clave. Sin sesión, 401. |
+| Autorización | Comprobar qué puedes hacer. | Un encargado que pide otra sucursal recibe 403, aunque no tenga un botón para pedirla. |
+| Rol | Grupo de permisos que se le asigna a un usuario. | Trabajador, Barra, Salón, Encargado y Supervisor. |
+| Hash | Huella de un dato de la que no se puede volver al original. Así se guardan las claves. | Si alguien copia la base, no lee las claves. |
+| SDLC | Las etapas de un software: entender, diseñar, construir, probar, entregar y mantener. | El bloque 1 fue entender; el 2, construir y probar. |
+| Scrum | Forma de trabajo en ciclos cortos y fijos, con una meta por ciclo y revisión al final. | Las semanas del curso se parecen a esos ciclos, sin ser Scrum completo. |
+| Kanban | Tablero con columnas por donde avanzan las tareas, con poco trabajo abierto a la vez. | El tablero de GitHub Projects. |
+| Caja negra | Probar mirando lo que entra y lo que sale, sin mirar el código. | Subir filas al Excel y revisar qué se guarda. |
+| Partición de equivalencia | Agrupar los valores que el sistema trata igual y probar uno de cada grupo. | Cantidad: entero desde 1, cero, negativo, decimal y texto. |
+| Valores límite | Probar en los bordes de cada grupo, donde suelen estar los errores. | Cantidad 0, 1 y 2. |
+| Regresión | Algo que antes funcionaba y se rompe con un cambio. Se detecta volviendo a correr las pruebas. | Después de unir las ramas se corrió la suite completa. |
